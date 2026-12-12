@@ -8,12 +8,15 @@ class APIError(Exception):
 
 
 class API:
+    """Synchronous client for the authenticated loopback API."""
+
     def __init__(self, token):
         port = os.environ.get("APP_PORT", "8000")
         self.url = f"http://127.0.0.1:{int(port)}/api/v1/"
         self.token = token
 
     def request(self, path, method="GET", body=None, params=None):
+        query = {k: v for k, v in (params or {}).items() if v is not None}
         try:
             with httpx.Client(trust_env=False, timeout=50) as c:
                 r = c.request(
@@ -21,7 +24,7 @@ class API:
                     self.url + path,
                     headers={"Authorization": "Bearer " + self.token},
                     json=body,
-                    params={k: v for k, v in (params or {}).items() if v is not None},
+                    params=query,
                 )
         except httpx.HTTPError:
             raise APIError(
