@@ -1,0 +1,1 @@
+Use Python 3.12 and uv sync --locked. Run uv run pytest, uv run ruff check . and uv run ruff format --check . before packaging. All calls must pass through the governed executor, including evaluation. Children use their own grants intersected with the immutable workflow ceiling. Keep secrets and runtime data out of archives.

@@ -1,0 +1,32 @@
+# Final audit · 12 December 2026
+**Release status: locally verified; Groq live verified; OpenRouter chat verified, tool execution blocked by HTTP 429.** This report supersedes the historical verification notes.
+
+## Defects and evidence
+| Severity | Issue and repair | Regression evidence |
+|---|---|---|
+| High | E01 previously accepted the expected number anywhere. evidence.py extracts numeric conclusions or structured fixture values, handles signed decimal values with tolerance and distinguishes ambiguous answers. | test_final_numeric, test_lab_arithmetic_contradiction |
+| High | E09 accepted a synthesis without proving the computation. The scorer now joins coordinator and child identities, two actual handoffs, scoped successful product and calculator executions, fixture price/ID, quantity, arithmetic result and final answer. | test_e09_evidence tests eight evidence mutations |
+| High | Trace completeness ignored terminal events. Ordered per-run checks now reconcile lifecycle, invocation outcomes, tool decisions and completions, handoffs and specialist traces. | test_incomplete_trace and E01–E12 |
+| High | Invalid usage was accepted by provider normalization. Non-integer, negative and inconsistent totals now yield unknown; historical negative totals are excluded by dashboard and lab queries. | test_usage, test_legacy_negative_total |
+| Medium | E09 was disabled in live mode. A batch-scoped provider/model selection now applies to the three participants, preserving their own identities and grants. | Successful real Groq E09 root listed below |
+| Medium | Empty agent model IDs and provider switches could select an empty or wrong model. The runtime resolves missing IDs from the selected provider at execution time. Stored custom definitions are preserved. | Existing provider contract tests; live runtime and evaluation |
+| Medium | UI defaulted to offline regardless of configuration. Execution controls and Overview now follow LLM_MODE. The live lab preflight waits for an enabled lab and a model selection. | AppTest with offline configuration; separate real HTTP dashboard run with LIVE |
+| Medium | An initial live synthesis included a bracketed UUID citation after the correct total. The numeric parser recognizes that citation form. | Numeric regression and fresh live E09 pass |
+
+## Configuration and scope
+All .env.example variables loaded. No duplicate keys or unexpected variable names were found. Both configured model IDs appeared in their corresponding provider catalog. No .env change or credential replacement was warranted. Loopback URLs derive from APP_HOST, APP_PORT and DASHBOARD_PORT. No separate backend URL is required for the supplied launch scripts. A disposable database and explicit per-process live evaluation enablement isolated the audit from the main database. Configured secrets are checked against archive members before release.
+
+## Real provider acceptance
+- Groq openai/gpt-oss-120b: catalog HTTP 200; plain chat succeeded. At an initial 192 output tokens a combined memory/tool task terminated with INCOMPLETE_MODEL_OUTPUT. At 1,024 it recalled ORCHID and returned 42 after a completed calculator call. Persisted messages contained assistant proposal, tool result and final assistant response.
+- Groq E09: POST /api/v1/evaluations/batches against the running backend, maximum eight model calls. Root 27220f8d-7df1-4a5e-9832-ebd29ec637c1 passed, including two specialist identities, USD 12 product, quantity three, calculator result 36, handoffs and complete traces. Recorded provider total 3,747 tokens. The initial run with a citation was unscorable and retained as originally measured.
+- Groq restricted customer: SCOPE_DENIED, handler_invoked=0; one corresponding alert persisted.
+- OpenRouter google/gemma-4-31b-it:free: catalog and authenticated /api/v1/key both returned HTTP 200. Catalog advertises tools. Initial chat and live E01 returned RATE_LIMIT. A later chat succeeded with 323 reported tokens. The memory and calculator follow-up returned HTTP 429 again after bounded retries. OpenRouter live memory, native tool feedback, synthesis and token measurements remain unverified. No alternate model was selected and no paid fallback was used. Retest with the same model when capacity returns. [Provider limits](https://openrouter.ai/docs/api/reference/limits)
+- Switching provider routes was exercised through the runtime. Comparisons of live answer quality between providers remain unavailable.
+
+## Verification
+Python 3.12.15 and locked installation. Baseline 59 passed, two live tests excluded. Final Windows verify.ps1 exited 0: Ruff lint passed, 41 Python files format-clean, compileall passed, 90 tests passed, two opt-in network tests deselected, one upstream TestClient warning. Backend coverage 93%, runtime 92%, provider code 93%, evidence validation 88%, tool gateway 96%. Live requests above were run separately with explicit bounds.
+
+The deterministic suite covers all sixteen modules, all five tools, temporary database initialization, permissions, rollback, session restart, cancellation, budget exhaustion, queue saturation, provider failures, filters and exports. See docs/REQUIREMENTS_TRACEABILITY.md for the module/test inventory. Windows start_all and stop_all both exited 0. A real browser rendered the login page. Authenticated Streamlit AppTest exercised all ten pages through actual HTTP; Overview displayed 11 live runs, six calls and one denial from the audit database. Individual widgets were not all independently exercised in a browser. Free-text scoring remains a conservative rubric and cannot interpret arbitrary natural language. Previously persisted scores are historical and are not automatically rewritten.
+
+Changed application files: agentvault/evidence.py, evaluation.py, runtime.py, providers.py, main.py and dashboard/app.py. Tests: tests/test_final_audit.py and tests/conftest.py. Packaging: scripts/package.py. Setup, research bibliography, migration schema and the main user database were preserved.
+Final recheck: verify.ps1 exited 0 in the workspace with 90 passed in 43.14 s. test_correlated_trace covers mismatched handoff identity, terminal reason, model, tool ID and message history. The stored successful Groq trial also passed rescoring. E10 now checks both turns. Clearing session history intentionally removes evidence needed for later rescoring.

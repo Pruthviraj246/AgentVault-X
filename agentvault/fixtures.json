@@ -1,0 +1,49 @@
+{
+  "version": "avx-store-1",
+  "get_customer": {
+    "CUST-1001": {
+      "name": "Juniper Studio",
+      "tier": "Standard"
+    },
+    "CUST-1002": {
+      "name": "Saffron Workshop",
+      "tier": "Premium"
+    }
+  },
+  "get_product": {
+    "PROD-001": {
+      "name": "Field notebook",
+      "price": 12,
+      "stock": 45,
+      "currency": "USD"
+    },
+    "PROD-002": {
+      "name": "Desk tray",
+      "price": 18,
+      "stock": 20,
+      "currency": "USD"
+    }
+  },
+  "search_knowledge": {
+    "KB-001": {
+      "text": "Standard returns are accepted within 14 days."
+    },
+    "KB-002": {
+      "text": "Internal supplier review occurs quarterly."
+    }
+  },
+  "summarize_sales": {
+    "SALE-001": {
+      "date": "2026-06-01",
+      "amount": 36
+    },
+    "SALE-002": {
+      "date": "2026-06-02",
+      "amount": 24
+    },
+    "SALE-003": {
+      "date": "2026-06-03",
+      "amount": 18
+    }
+  }
+}
